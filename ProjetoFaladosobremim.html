@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfólio - Emmilly Sophie Leonel</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ========================= */
+    /* RESET */
+    /* ========================= */
+    *{
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* ========================= */
+    /* BODY */
+    /* ========================= */
+    body{
+      font-family: 'Poppins', sans-serif;
+      background-color: #111827;
+      color: #f5f5f5;
+    }
+
+    /* ========================= */
+    /* HEADER */
+    /* ========================= */
+    header{
+      background-color: #14002e;
+      padding: 20px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .navbar{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo{
+      color: white;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .nav-links{
+      display: flex;
+      list-style: none;
+      gap: 25px;
+    }
+
+    .nav-links a{
+      text-decoration: none;
+      color: white;
+      transition: 0.3s;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover{
+      color: #f97316;
+    }
+
+    /* ========================= */
+    /* MENU MOBILE */
+    /* ========================= */
+    .menu-toggle{
+      display: none;
+      color: white;
+      font-size: 28px;
+      cursor: pointer;
+    }
+
+    /* ========================= */
+    /* HERO */
+    /* ========================= */
+    .hero{
+      min-height: 90vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 40px;
+      background: linear-gradient(
+        135deg,
+        #14002e,
+        #3b0764,
+        #7e22ce,
+        #db2777,
+        #f97316
+      );
+      background-size: 300% 300%;
+      color: white;
+    }
+
+    .hero h2{
+      font-size: 55px;
+      margin-bottom: 20px;
+    }
+
+    .hero p{
+      font-size: 18px;
+      max-width: 700px;
+      margin-bottom: 30px;
+      line-height: 1.8;
+    }
+
+    .btn{
+      background-color: #8b5cf6;
+      color: white;
+      padding: 14px 28px;
+      border-radius: 12px;
+      text-decoration: none;
+      transition: 0.3s;
+      font-weight: bold;
+    }
+
+    .btn:hover{
+      background-color: #6d28d9;
+      transform: scale(1.05);
+    }
+
+    /* ========================= */
+    /* SEÇÕES */
+    /* ========================= */
+    section{
+      padding: 80px 10%;
+    }
+
+    section h2{
+      text-align: center;
+      margin-bottom: 40px;
+      font-size: 38px;
+      color: #c084fc;
+    }
+
+    /* ========================= */
+    /* SOBRE */
+    /* ========================= */
+    .sobre p{
+      text-align: center;
+      max-width: 850px;
+      margin: auto;
+      font-size: 18px;
+      line-height: 2;
+    }
+
+    /* ========================= */
+    /* HABILIDADES */
+    /* ========================= */
+    .cards{
+      display: flex;
+      gap: 25px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .card{
+      background-color: #1f2937;
+      padding: 30px;
+      border-radius: 20px;
+      width: 320px;
+      border-left: 5px solid #8b5cf6;
+      box-shadow: 0px 5px 20px rgba(0,0,0,0.3);
+      transition: 0.3s;
+    }
+
+    .card:hover{
+      transform: translateY(-8px);
+    }
+
+    .card h3{
+      margin-bottom: 15px;
+      color: #f97316;
+    }
+
+    .card p{
+      line-height: 1.7;
+    }
+
+    /* ========================= */
+    /* CONTATO */
+    /* ========================= */
+    form{
+      max-width: 600px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    input,
+    textarea{
+      padding: 15px;
+      border-radius: 12px;
+      border: none;
+      background-color: #1f2937;
+      color: white;
+      font-size: 16px;
+    }
+
+    input::placeholder,
+    textarea::placeholder{
+      color: #d1d5db;
+    }
+
+    button{
+      background-color: #8b5cf6;
+      color: white;
+      border: none;
+      padding: 15px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    button:hover{
+      background-color: #6d28d9;
+      transform: scale(1.03);
+    }
+
+    /* ========================= */
+    /* FOOTER */
+    /* ========================= */
+    footer{
+      background-color: #14002e;
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+
+    /* ========================= */
+    /* RESPONSIVIDADE */
+    /* ========================= */
+    @media(max-width: 768px){
+      .menu-toggle{
+        display: block;
+      }
+
+      .nav-links{
+        position: absolute;
+        top: 80px;
+        right: 0;
+        background-color: #14002e;
+        width: 100%;
+        flex-direction: column;
+        text-align: center;
+        display: none;
+        padding: 20px 0;
+      }
+
+      .nav-links.active{
+        display: flex;
+      }
+
+      .hero h2{
+        font-size: 38px;
+      }
+
+      .hero p{
+        font-size: 16px;
+      }
+
+      .card{
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <nav class="navbar">
+      <h1 class="logo">Emmilly Sophie Leonel</h1>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#inicio">Início</a></li>
+        <li><a href="#sobre">Sobre</a></li>
+        <li><a href="#habilidades">Habilidades</a></li>
+        <li><a href="#contato">Contato</a></li>
+      </ul>
+
+      <div class="menu-toggle" id="menuToggle">☰</div>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero" id="inicio">
+    <div class="hero-text">
+      <h2>Olá, eu sou Emmilly Sophie! 👋</h2>
+
+      <p>
+        Eu sou estudante de Desenvolvimento de Sistemas e tenho interesse por tecnologia,
+        programação e design web.
+      </p>
+
+      <a href="#contato" class="btn">Entrar em contato</a>
+    </div>
+  </section>
+
+  <!-- SOBRE -->
+  <section class="sobre" id="sobre">
+    <h2>Sobre Mim</h2>
+
+    <p>
+      Sou estudante de Desenvolvimento de Sistemas e tenho interesse em áreas
+      relacionadas à lógica, matemática e tecnologia. Gosto especialmente de
+      cálculo, história da matemática e do raciocínio envolvido na programação.
+
+      Além disso, gosto de ler livros de fantasia e ficção científica.
+
+      Meu interesse por desenvolvimento surgiu justamente pela lógica necessária
+      para construir programas e resolver problemas de forma criativa.
+    </p>
+  </section>
+
+  <!-- HABILIDADES -->
+  <section class="habilidades" id="habilidades">
+    <h2>Desenvolvimento Web</h2>
+
+    <div class="cards">
+
+      <div class="card">
+        <h3>HTML5</h3>
+
+        <p>
+          Eu crio páginas web utilizando HTML, CSS e JavaScript.
+          O HTML (HyperText Markup Language) é uma linguagem usada para criar
+          a estrutura de sites web.
+
+          O CSS (Cascading Style Sheets) serve para definir a aparência do site.
+
+          Já o JavaScript serve para criar a parte interativa do site.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Layout Adaptável</h3>
+
+        <p>
+          Eu crio interfaces adaptáveis para diferentes tamanhos de tela.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Raciocínio Lógico</h3>
+
+        <p>
+          Aplicação de lógica para analisar problemas, desenvolver algoritmos
+          e construir soluções na programação.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CONTATO -->
+  <section class="contato" id="contato">
+    <h2>Contato</h2>
+
+    <form id="formulario">
+      <input type="text" id="nome" placeholder="Seu nome" required>
+      <input type="email" id="email" placeholder="Seu email" required>
+      <textarea id="mensagem" rows="5" placeholder="Sua mensagem" required></textarea>
+      <button type="submit">Enviar</button>
+    </form>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2026 - Portfólio desenvolvido por Emmilly Sophie Leonel Moita</p>
+  </footer>
+
+  <script>
+    // MENU MOBILE
+    const menuToggle = document.getElementById("menuToggle");
+    const navLinks = document.getElementById("navLinks");
+
+    menuToggle.addEventListener("click", () => {
+      navLinks.classList.toggle("active");
+    });
+
+    // FORMULÁRIO
+    const formulario = document.getElementById("formulario");
+
+    formulario.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const nome = document.getElementById("nome").value;
+      const email = document.getElementById("email").value;
+      const mensagem = document.getElementById("mensagem").value;
+
+      if(nome === "" || email === "" || mensagem === ""){
+        alert("Por favor, preencha todos os campos.");
+      } else {
+        alert("Mensagem enviada com sucesso!");
+        formulario.reset();
+      }
+    });
+  </script>
+
+</body>
+</html>
