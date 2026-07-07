@@ -384,30 +384,64 @@
   </footer>
 
   <script>
-    // MENU MOBILE
-    const menuToggle = document.getElementById("menuToggle");
-    const navLinks = document.getElementById("navLinks");
+    document.addEventListener("DOMContentLoaded", () => {
+      // MENU MOBILE
+      const menuToggle = document.getElementById("menuToggle");
+      const navLinks = document.getElementById("navLinks");
 
-    menuToggle.addEventListener("click", () => {
-      navLinks.classList.toggle("active");
-    });
-
-    // FORMULÁRIO
-    const formulario = document.getElementById("formulario");
-
-    formulario.addEventListener("submit", (e) => {
-      e.preventDefault();
-
-      const nome = document.getElementById("nome").value;
-      const email = document.getElementById("email").value;
-      const mensagem = document.getElementById("mensagem").value;
-
-      if(nome === "" || email === "" || mensagem === ""){
-        alert("Por favor, preencha todos os campos.");
+      if (!menuToggle || !navLinks) {
+        console.error("Erro: elementos de navegação não encontrados (menuToggle ou navLinks).");
       } else {
-        alert("Mensagem enviada com sucesso!");
-        formulario.reset();
+        menuToggle.addEventListener("click", () => {
+          navLinks.classList.toggle("active");
+        });
       }
+
+      // FORMULÁRIO
+      const formulario = document.getElementById("formulario");
+
+      if (!formulario) {
+        console.error("Erro: elemento do formulário (#formulario) não encontrado.");
+        return;
+      }
+
+      formulario.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const nomeEl = document.getElementById("nome");
+        const emailEl = document.getElementById("email");
+        const mensagemEl = document.getElementById("mensagem");
+
+        if (!nomeEl || !emailEl || !mensagemEl) {
+          console.error("Erro: campos do formulário não encontrados.");
+          alert("Erro interno: campos do formulário não encontrados.");
+          return;
+        }
+
+        const nome = nomeEl.value.trim();
+        const email = emailEl.value.trim();
+        const mensagem = mensagemEl.value.trim();
+
+        if (nome === "" || email === "" || mensagem === "") {
+          alert("Por favor, preencha todos os campos.");
+          return;
+        }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+          alert("Por favor, insira um endereço de email válido.");
+          return;
+        }
+
+        try {
+          console.log("Formulário enviado:", { nome, email, mensagem });
+          alert("Mensagem registrada com sucesso! (Nota: nenhum servidor de backend está configurado para receber esta mensagem.)");
+          formulario.reset();
+        } catch (error) {
+          console.error("Erro ao processar o formulário:", error);
+          alert("Ocorreu um erro ao enviar a mensagem. Tente novamente.");
+        }
+      });
     });
   </script>
 
