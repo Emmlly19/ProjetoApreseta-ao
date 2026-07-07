@@ -12,6 +12,21 @@
 
   <style>
     /* ========================= */
+    /* DESIGN TOKENS */
+    /* ========================= */
+    :root{
+      --bg: #111827;
+      --dark-purple: #14002e;
+      --purple: #8b5cf6;
+      --purple-dark: #6d28d9;
+      --orange: #f97316;
+      --card-bg: #1f2937;
+      --text-light: #f5f5f5;
+      --lilac: #c084fc;
+      --placeholder: #d1d5db;
+    }
+
+    /* ========================= */
     /* RESET */
     /* ========================= */
     *{
@@ -25,15 +40,15 @@
     /* ========================= */
     body{
       font-family: 'Poppins', sans-serif;
-      background-color: #111827;
-      color: #f5f5f5;
+      background-color: var(--bg);
+      color: var(--text-light);
     }
 
     /* ========================= */
     /* HEADER */
     /* ========================= */
     header{
-      background-color: #14002e;
+      background-color: var(--dark-purple);
       padding: 20px;
       position: sticky;
       top: 0;
@@ -66,7 +81,7 @@
     }
 
     .nav-links a:hover{
-      color: #f97316;
+      color: var(--orange);
     }
 
     /* ========================= */
@@ -91,11 +106,11 @@
       padding: 40px;
       background: linear-gradient(
         135deg,
-        #14002e,
+        var(--dark-purple),
         #3b0764,
         #7e22ce,
         #db2777,
-        #f97316
+        var(--orange)
       );
       background-size: 300% 300%;
       color: white;
@@ -113,18 +128,28 @@
       line-height: 1.8;
     }
 
-    .btn{
-      background-color: #8b5cf6;
+    .btn,
+    button{
+      background-color: var(--purple);
       color: white;
-      padding: 14px 28px;
+      border: none;
       border-radius: 12px;
-      text-decoration: none;
       transition: 0.3s;
       font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn:hover,
+    button:hover{
+      background-color: var(--purple-dark);
+    }
+
+    .btn{
+      padding: 14px 28px;
+      text-decoration: none;
     }
 
     .btn:hover{
-      background-color: #6d28d9;
       transform: scale(1.05);
     }
 
@@ -139,7 +164,7 @@
       text-align: center;
       margin-bottom: 40px;
       font-size: 38px;
-      color: #c084fc;
+      color: var(--lilac);
     }
 
     /* ========================= */
@@ -164,11 +189,11 @@
     }
 
     .card{
-      background-color: #1f2937;
+      background-color: var(--card-bg);
       padding: 30px;
       border-radius: 20px;
       width: 320px;
-      border-left: 5px solid #8b5cf6;
+      border-left: 5px solid var(--purple);
       box-shadow: 0px 5px 20px rgba(0,0,0,0.3);
       transition: 0.3s;
     }
@@ -179,7 +204,7 @@
 
     .card h3{
       margin-bottom: 15px;
-      color: #f97316;
+      color: var(--orange);
     }
 
     .card p{
@@ -202,30 +227,22 @@
       padding: 15px;
       border-radius: 12px;
       border: none;
-      background-color: #1f2937;
+      background-color: var(--card-bg);
       color: white;
       font-size: 16px;
     }
 
     input::placeholder,
     textarea::placeholder{
-      color: #d1d5db;
+      color: var(--placeholder);
     }
 
     button{
-      background-color: #8b5cf6;
-      color: white;
-      border: none;
       padding: 15px;
-      border-radius: 12px;
-      cursor: pointer;
-      transition: 0.3s;
       font-size: 16px;
-      font-weight: bold;
     }
 
     button:hover{
-      background-color: #6d28d9;
       transform: scale(1.03);
     }
 
@@ -233,7 +250,7 @@
     /* FOOTER */
     /* ========================= */
     footer{
-      background-color: #14002e;
+      background-color: var(--dark-purple);
       color: white;
       text-align: center;
       padding: 20px;
@@ -251,7 +268,7 @@
         position: absolute;
         top: 80px;
         right: 0;
-        background-color: #14002e;
+        background-color: var(--dark-purple);
         width: 100%;
         flex-direction: column;
         text-align: center;
@@ -384,23 +401,26 @@
   </footer>
 
   <script>
+    // Utilitário compartilhado para selecionar elementos por id
+    const $ = (id) => document.getElementById(id);
+
     // MENU MOBILE
-    const menuToggle = document.getElementById("menuToggle");
-    const navLinks = document.getElementById("navLinks");
+    const menuToggle = $("menuToggle");
+    const navLinks = $("navLinks");
 
     menuToggle.addEventListener("click", () => {
       navLinks.classList.toggle("active");
     });
 
     // FORMULÁRIO
-    const formulario = document.getElementById("formulario");
+    const formulario = $("formulario");
 
     formulario.addEventListener("submit", (e) => {
       e.preventDefault();
 
-      const nome = document.getElementById("nome").value;
-      const email = document.getElementById("email").value;
-      const mensagem = document.getElementById("mensagem").value;
+      const nome = $("nome").value;
+      const email = $("email").value;
+      const mensagem = $("mensagem").value;
 
       if(nome === "" || email === "" || mensagem === ""){
         alert("Por favor, preencha todos os campos.");
