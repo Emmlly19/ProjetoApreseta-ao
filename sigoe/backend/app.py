@@ -22,8 +22,10 @@ Como rodar:
 
 import json
 import os
+import secrets
 import sqlite3
 import time
+from datetime import timedelta
 from functools import wraps
 
 from flask import Flask, g, jsonify, request, send_from_directory, session
@@ -57,14 +59,28 @@ COLLECTIONS = {
 BASE_COLS = ["id", "createdAt", "updatedAt"]
 
 app = Flask(__name__, static_folder=None)
-# Chave usada para assinar os cookies de sessao (login). Em producao defina
-# a variavel de ambiente SIGOE_SECRET com um valor secreto proprio.
-app.secret_key = os.environ.get("SIGOE_SECRET", "sigoe-dev-secret-troque-em-producao")
-CORS(app, supports_credentials=True)
+# Endurecimento dos cookies de sessao. SIGOE_HTTPS=1 em producao (https) para
+# que o cookie so trafegue por conexao segura.
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=os.environ.get("SIGOE_HTTPS", "0") == "1",
+    PERMANENT_SESSION_LIFETIME=timedelta(days=7),
+)
 
-# Usuario administrador criado na primeira execucao (troque a senha depois!).
-ADMIN_DEFAULT = {"nome": "Administrador", "email": "admin@ceti.pi.gov.br",
-                 "usuario": "admin", "senha": "sigoe2026", "papel": "admin"}
+# Usuario administrador criado na primeira execucao. Pode ser configurado por
+# variaveis de ambiente (recomendado em producao: defina uma senha forte).
+ADMIN_DEFAULT = {
+    "nome": os.environ.get("SIGOE_ADMIN_NOME", "Administrador"),
+    "email": os.environ.get("SIGOE_ADMIN_EMAIL", "admin@ceti.pi.gov.br"),
+    "usuario": os.environ.get("SIGOE_ADMIN_USUARIO", "admin"),
+    "senha": os.environ.get("SIGOE_ADMIN_SENHA", "sigoe2026"),
+    "papel": "admin",
+}
+
+# Campos booleanos por colecao: precisam ser reconvertidos ao ler do SQLite
+# (todas as colunas sao TEXT, entao "0"/"1" voltariam como string "truthy").
+BOOL_FIELDS = {"notificacoes": {"lida"}}
 
 
 # ----------------------------------------------------------------------------
@@ -127,9 +143,20 @@ def login_required(fn):
     return wrapper
 
 
+def _to_bool(v):
+    return str(v) in ("1", "true", "True") if v is not None else False
+
+
 def row_to_dict(col, row):
     allowed = BASE_COLS + COLLECTIONS[col]
-    return {k: row[k] for k in allowed if k in row.keys()}
+    bools = BOOL_FIELDS.get(col, set())
+    keys = row.keys()
+    out = {}
+    for k in allowed:
+        if k not in keys:
+            continue
+        out[k] = _to_bool(row[k]) if k in bools else row[k]
+    return out
 
 
 # ----------------------------------------------------------------------------
@@ -240,8 +267,31 @@ def _user_public(row):
             "usuario": row["usuario"], "papel": row["papel"]}
 
 
+# Limitador simples de tentativas de login (em memoria) contra forca-bruta.
+_LOGIN_MAX_ATTEMPTS = 8
+_LOGIN_WINDOW = 300  # segundos
+_login_attempts = {}  # ip -> (contagem, inicio_da_janela)
+
+
+def _attempts_state(ip):
+    now = time.time()
+    count, start = _login_attempts.get(ip, (0, now))
+    if now - start > _LOGIN_WINDOW:
+        count, start = 0, now
+    return count, start
+
+
+def _record_login_fail(ip):
+    count, start = _attempts_state(ip)
+    _login_attempts[ip] = (count + 1, start)
+
+
 @app.post("/api/login")
 def login():
+    ip = request.remote_addr or "?"
+    count, _ = _attempts_state(ip)
+    if count >= _LOGIN_MAX_ATTEMPTS:
+        return jsonify({"error": "Muitas tentativas. Aguarde alguns minutos e tente de novo."}), 429
     data = request.get_json(force=True) or {}
     ident = (data.get("usuario") or data.get("email") or "").strip()
     senha = data.get("senha") or ""
@@ -249,7 +299,9 @@ def login():
     row = db.execute("SELECT * FROM usuarios WHERE usuario = ? OR email = ?",
                      [ident, ident]).fetchone()
     if not row or not check_password_hash(row["senha_hash"], senha):
+        _record_login_fail(ip)
         return jsonify({"error": "Usuario ou senha invalidos"}), 401
+    _login_attempts.pop(ip, None)
     session["uid"] = row["id"]
     session.permanent = True
     return jsonify({"user": _user_public(row)})
@@ -315,24 +367,57 @@ def static_files(path):
 # Dados de exemplo (seed) — espelha o antigo db.js
 # ----------------------------------------------------------------------------
 def seed_if_empty():
-    from seed import seed
-    con = sqlite3.connect(DB_PATH)
-    con.row_factory = sqlite3.Row
+    # Usa a conexao da requisicao (get_db) para nao abrir uma segunda conexao
+    # simultanea ao mesmo arquivo SQLite.
+    con = get_db()
     already = con.execute("SELECT v FROM meta WHERE k = 'seeded'").fetchone()
     if already:
-        con.close()
         return
+    from seed import seed
     seed(con, COLLECTIONS)
     con.execute("INSERT INTO meta (k, v) VALUES ('seeded', '1')")
     con.commit()
+
+
+def _get_secret_key():
+    """Chave de assinatura dos cookies de sessao.
+
+    Prioriza a variavel SIGOE_SECRET. Sem ela, gera uma chave aleatoria e a
+    guarda em `meta` (persistente entre reinicios), evitando um valor fixo
+    exposto no codigo-fonte.
+    """
+    env = os.environ.get("SIGOE_SECRET")
+    if env:
+        return env
+    con = sqlite3.connect(DB_PATH)
+    row = con.execute("SELECT v FROM meta WHERE k = 'secret_key'").fetchone()
+    if row:
+        con.close()
+        return row[0]
+    key = secrets.token_hex(32)
+    con.execute("INSERT OR REPLACE INTO meta (k, v) VALUES ('secret_key', ?)", [key])
+    con.commit()
     con.close()
+    return key
 
 
-# Garante que as tabelas existem assim que o modulo carrega.
+def _setup_cors(flask_app):
+    """CORS so quando ha origens explicitas (o front e servido na mesma origem,
+    entao por padrao nao habilitamos CORS permissivo com credenciais)."""
+    origins = os.environ.get("SIGOE_CORS_ORIGINS", "").strip()
+    if origins:
+        CORS(flask_app, supports_credentials=True,
+             origins=[o.strip() for o in origins.split(",") if o.strip()])
+
+
+# Garante que as tabelas existem assim que o modulo carrega, define a chave de
+# sessao e configura CORS (nesta ordem: a chave depende da tabela `meta`).
 init_schema()
+app.secret_key = _get_secret_key()
+_setup_cors(app)
 
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
-    debug = os.environ.get("FLASK_DEBUG", "1") == "1"
+    debug = os.environ.get("FLASK_DEBUG", "0") == "1"
     app.run(host="0.0.0.0", port=port, debug=debug)

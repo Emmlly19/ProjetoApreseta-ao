@@ -46,8 +46,20 @@ python criar_usuario.py prof.ana Senha@123 "Ana Paula Ribeiro" ana@escola.pi.gov
 python criar_usuario.py admin NovaSenhaForte
 ```
 
-As senhas são guardadas com **hash** (nunca em texto puro). Em produção, defina a
-variável de ambiente `SIGOE_SECRET` com um valor secreto (assina os cookies de sessão).
+As senhas são guardadas com **hash** (nunca em texto puro).
+
+### Variáveis de ambiente (produção)
+
+- `SIGOE_SECRET` — segredo que assina os cookies de sessão. Se não for definido,
+  o app gera um automaticamente e guarda no banco (tabela `meta`).
+- `SIGOE_ADMIN_USUARIO` / `SIGOE_ADMIN_SENHA` / `SIGOE_ADMIN_EMAIL` — definem o
+  admin criado na 1ª execução (use uma senha forte em vez do padrão).
+- `SIGOE_HTTPS=1` — quando o site roda em HTTPS (envia o cookie só por conexão segura).
+- `SIGOE_CORS_ORIGINS` — lista separada por vírgula de origens externas
+  permitidas (por padrão o CORS fica desligado, pois o front é servido na mesma origem).
+- `FLASK_DEBUG=1` — liga o modo debug (deixe **desligado** em produção).
+
+O login tem limite de tentativas (proteção simples contra força-bruta).
 
 ## Tabelas
 
