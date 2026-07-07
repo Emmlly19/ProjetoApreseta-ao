@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self'; form-action 'none';">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Portfólio - Emmilly Sophie Leonel</title>
 
   <!-- Google Fonts -->
@@ -371,9 +375,9 @@
     <h2>Contato</h2>
 
     <form id="formulario">
-      <input type="text" id="nome" placeholder="Seu nome" required>
-      <input type="email" id="email" placeholder="Seu email" required>
-      <textarea id="mensagem" rows="5" placeholder="Sua mensagem" required></textarea>
+      <input type="text" id="nome" placeholder="Seu nome" required maxlength="200" autocomplete="name">
+      <input type="email" id="email" placeholder="Seu email" required maxlength="254" autocomplete="email">
+      <textarea id="mensagem" rows="5" placeholder="Sua mensagem" required maxlength="5000"></textarea>
       <button type="submit">Enviar</button>
     </form>
   </section>
@@ -383,33 +387,7 @@
     <p>© 2026 - Portfólio desenvolvido por Emmilly Sophie Leonel Moita</p>
   </footer>
 
-  <script>
-    // MENU MOBILE
-    const menuToggle = document.getElementById("menuToggle");
-    const navLinks = document.getElementById("navLinks");
-
-    menuToggle.addEventListener("click", () => {
-      navLinks.classList.toggle("active");
-    });
-
-    // FORMULÁRIO
-    const formulario = document.getElementById("formulario");
-
-    formulario.addEventListener("submit", (e) => {
-      e.preventDefault();
-
-      const nome = document.getElementById("nome").value;
-      const email = document.getElementById("email").value;
-      const mensagem = document.getElementById("mensagem").value;
-
-      if(nome === "" || email === "" || mensagem === ""){
-        alert("Por favor, preencha todos os campos.");
-      } else {
-        alert("Mensagem enviada com sucesso!");
-        formulario.reset();
-      }
-    });
-  </script>
+  <script src="main.js"></script>
 
 </body>
 </html>
