@@ -145,7 +145,13 @@
       const footEl = $('.modal-foot', overlay);
       if (opts.footer instanceof Node) footEl.appendChild(opts.footer); else footEl.innerHTML = opts.footer || '';
     }
-    const close = () => { overlay.remove(); modalOpen = false; document.removeEventListener('keydown', onKey); };
+    let closed = false;
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      overlay.remove(); modalOpen = false; document.removeEventListener('keydown', onKey);
+      if (typeof opts.onClose === 'function') opts.onClose();
+    };
     const onKey = (e) => { if (e.key === 'Escape') close(); };
     overlay.addEventListener('click', (e) => { if (e.target === overlay || e.target.closest('[data-close]')) close(); });
     document.addEventListener('keydown', onKey);
@@ -158,14 +164,18 @@
   /** Confirmação simples. Retorna Promise<boolean>. */
   function confirmDialog(message, { title = 'Confirmar', danger = true, okText = 'Confirmar' } = {}) {
     return new Promise((resolve) => {
+      let settled = false;
+      // resolve so uma vez: fechar via Esc/X/overlay conta como cancelar.
+      const done = (val) => { if (!settled) { settled = true; resolve(val); } };
       const m = modal({
         title,
         body: `<p style="margin:0;color:var(--text-soft)">${esc(message)}</p>`,
         footer: `<button class="btn btn-ghost" data-cancel>Cancelar</button>
                  <button class="btn ${danger ? 'btn-danger' : 'btn-primary'}" data-ok>${esc(okText)}</button>`,
+        onClose() { done(false); },
         onMount(rootEl) {
-          rootEl.querySelector('[data-cancel]').addEventListener('click', () => { m.close(); resolve(false); });
-          rootEl.querySelector('[data-ok]').addEventListener('click', () => { m.close(); resolve(true); });
+          rootEl.querySelector('[data-cancel]').addEventListener('click', () => { done(false); m.close(); });
+          rootEl.querySelector('[data-ok]').addEventListener('click', () => { done(true); m.close(); });
         }
       });
     });

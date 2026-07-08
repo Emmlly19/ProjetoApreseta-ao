@@ -187,15 +187,18 @@
           const { user } = await res.json();
           applyUser(user); showApp(); startApp(); bindLogout();
           toast('Bem-vindo ao SIGOE', 'success', 'Login realizado');
+        } else if (res.status === 429) {
+          err.textContent = 'Muitas tentativas. Aguarde alguns minutos e tente de novo.';
+          err.classList.remove('hidden');
         } else {
           err.textContent = 'Usuário ou senha inválidos.';
           err.classList.remove('hidden');
         }
       } catch (netErr) {
-        // Servidor indisponível: permite acesso em modo local (offline).
-        console.warn('Servidor de login indisponível — entrando em modo local.', netErr);
-        showApp(); startApp(); bindLogout();
-        toast('Servidor fora do ar: modo local (dados só neste navegador).', 'warn', 'Modo offline');
+        // Servidor indisponível: NAO libera acesso (login e obrigatorio).
+        console.warn('Servidor de login indisponível.', netErr);
+        err.textContent = 'Não foi possível conectar ao servidor. Tente novamente em instantes.';
+        err.classList.remove('hidden');
       }
     });
   }

@@ -9,8 +9,14 @@ services:
     name: sigoe
     runtime: python
     plan: free
+    rootDir: sigoe
     buildCommand: pip install -r backend/requirements.txt
     startCommand: gunicorn --chdir backend app:app --bind 0.0.0.0:$PORT
+    envVars:
+      - key: SIGOE_SECRET
+        generateValue: true
+      - key: SIGOE_HTTPS
+        value: "1"
     # Para dados permanentes (plano pago), descomente:
     # disk:
     #   name: sigoe-data
