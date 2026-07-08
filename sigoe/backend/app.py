@@ -235,7 +235,9 @@ def reset():
     for col in COLLECTIONS:
         db.execute(f'DELETE FROM "{col}"')
     db.execute("DELETE FROM config")
-    db.execute("DELETE FROM meta")
+    # Preserva a chave de assinatura da sessao (meta.secret_key); apaga apenas
+    # o marcador de seed para permitir repovoar os dados de exemplo.
+    db.execute("DELETE FROM meta WHERE k = 'seeded'")
     db.commit()
     seed_if_empty()
     return jsonify({"ok": True})
